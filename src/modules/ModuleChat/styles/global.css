@@ -1,0 +1,63 @@
+/* Variáveis CSS Globais */
+:root {
+  /* Cores padrão (tema escuro) */
+  --primary-color: #00ff66;
+  --secondary-color: #111111;
+  --background-color: #0a0a0a;
+  --surface-color: #1a1a1a;
+  --text-color: #f5f5f5;
+  --border-color: #333333;
+  
+  /* Fonte */
+  --font-size: 16px;
+  
+  /* Wallpaper */
+  --wallpaper-url: none;
+}
+
+/* Modo Claro */
+.light-mode {
+  --primary-color: #0066cc;
+  --secondary-color: #f0f0f0;
+  --background-color: #ffffff;
+  --surface-color: #f8f9fa;
+  --text-color: #1a1a1a;
+  --border-color: #e0e0e0;
+}
+
+/* Modo Escuro */
+.dark-mode {
+  --primary-color: #00ff66;
+  --secondary-color: #111111;
+  --background-color: #0a0a0a;
+  --surface-color: #1a1a1a;
+  --text-color: #f5f5f5;
+  --border-color: #333333;
+}
+
+/* Wallpaper */
+.has-wallpaper {
+  background-image: var(--wallpaper-url);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+.has-wallpaper .chat-opened-item,
+.has-wallpaper .direct-message-body,
+.has-wallpaper .chat-settings-modal {
+  background-color: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(10px);
+}
+
+/* Tamanhos de fonte */
+body {
+  font-size: var(--font-size);
+  transition: font-size 0.3s ease;
+}
+
+/* Transições suaves */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
