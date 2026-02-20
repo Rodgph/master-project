@@ -1,0 +1,10 @@
+.story-viewer-footer {
+  display: flex;
+  align-items: center;
+  min-width: 100%;
+  max-width: 100%;
+  min-height: 30px;
+  max-height: 30px;
+  position: absolute;
+  bottom: 5px;
+}

@@ -1,0 +1,173 @@
+.wallpaper-icon {
+  color: #00ff66;
+  font-size: 20px;
+}
+.wallpaper-category-btn {
+  background: none;
+  border: 1px solid #2b2b2b;
+  border-radius: 20px;
+  color: #888888;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 6px 12px;
+  transition: all 0.2s ease;
+  max-height: none;
+  max-width: none;
+  min-height: 0;
+  min-width: 0;
+  width: auto;
+}
+
+.wallpaper-category-btn:hover {
+  border-color: #404040;
+  color: #f5f5f5;
+}
+
+.wallpaper-category-btn--active {
+  background-color: #00ff66;
+  border-color: #00ff66;
+  color: #111111;
+}
+.wallpaper-upload-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+}
+
+.wallpaper-upload-label {
+  cursor: pointer;
+  width: 100%;
+  max-width: 400px;
+}
+.wallpaper-upload-area {
+  align-items: center;
+  background-color: #1d1d1d;
+  border: 2px dashed #2b2b2b;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 40px 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.wallpaper-upload-area:hover {
+  border-color: #00ff66;
+  background-color: rgba(0, 255, 102, 0.05);
+}
+
+.wallpaper-upload-icon {
+  color: #00ff66;
+  font-size: 48px;
+}
+
+.wallpaper-upload-area span:first-of-type {
+  color: #f5f5f5;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.wallpaper-upload-hint {
+  color: #888888;
+  font-size: 12px;
+}
+
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.wallpaper-item {
+  align-items: center;
+  background: none;
+  border: 2px solid #2b2b2b;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  position: relative;
+  transition: all 0.3s ease;
+  max-height: none;
+  max-width: none;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.wallpaper-item:hover {
+  border-color: #404040;
+  transform: translateY(-2px);
+}
+.wallpaper-preview {
+  aspect-ratio: 16/9;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.wallpaper-none-indicator {
+  align-items: center;
+  background-color: #252525;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+
+.wallpaper-none-indicator svg {
+  color: #888888;
+  font-size: 24px;
+}
+
+.wallpaper-none-indicator span {
+  color: #888888;
+  font-size: 12px;
+}
+
+.wallpaper-name {
+  color: #f5f5f5;
+  font-size: 12px;
+  text-align: center;
+}
+@media (max-width: 768px) {
+.wallpaper-grid {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+  }
+
+  .wallpaper-upload-area {
+    padding: 30px 16px;
+  }
+
+  .wallpaper-upload-icon {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+.wallpaper-selector-header h3 {
+    font-size: 18px;
+  }
+
+  .wallpaper-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .wallpaper-item {
+    padding: 8px;
+  }
+
+  .wallpaper-name {
+    font-size: 10px;
+  }
+}
+

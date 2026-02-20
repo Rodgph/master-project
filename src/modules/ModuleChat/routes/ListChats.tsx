@@ -1,8 +1,9 @@
 import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BsPlusCircle } from "react-icons/bs";
 import { useNavigate } from "react-router-dom";
-import { ChatsOpenneds, sortPinnedFirst, type OpenedChat } from "../Components/ChatsOpenneds";
-import { EdgeBackButton } from "../Components/EdgeBackButton";
+import { ChatsOpenneds, sortPinnedFirst, type OpenedChat } from "../components/chat/ChatsOpenneds";
+import { EdgeBackButton } from "../components/layout/EdgeBackButton";
+import { RouteButton } from "../components/buttons/RouteButton";
 import {
   readChatVisualCache,
   removeChatVisualCache,
@@ -15,8 +16,9 @@ import {
   type DirectMessageRow,
   type FavoriteDirectMessageEntry,
 } from "../auth/directMessageService";
-import { HeaderChatList } from "../Components/HeaderChatList";
-import { StoryChatList } from "../Components/StoryChatList";
+import { HeaderChatList } from "../components/layout/HeaderChatList";
+import { RouteHeader } from "../components/layout/RouteHeader";
+import { StoryChatList } from "../components/stories/StoryChatList";
 import { getLoggedUser } from "../auth/loggedUser";
 import {
   createGroupChat,
@@ -794,7 +796,7 @@ export function ListChats() {
     addUserToOpenedChats(item.chat);
     setIsFavoritesOpen(false);
 
-    navigate(`/direct-message-openned/${item.chat.id}`, {
+    navigate(`/direct-message-opened/${item.chat.id}`, {
       state: {
         chat: item.chat,
       },
@@ -1374,21 +1376,21 @@ export function ListChats() {
       />
       {isFavoritesOpen ? (
         <section className="list-chats-favorites-panel">
-          <header className="list-chats-favorites-header">
+          <RouteHeader className="list-chats-favorites-header">
             <div className="list-chats-favorites-title-wrap">
               <h2 className="list-chats-favorites-title">Mensagens favoritas</h2>
               <p className="list-chats-favorites-subtitle">
                 Toque para abrir a conversa da mensagem salva.
               </p>
             </div>
-            <button
+            <RouteButton
               className="list-chats-favorites-close-button"
               onClick={closeFavoritesPanel}
               type="button"
             >
               Fechar
-            </button>
-          </header>
+            </RouteButton>
+          </RouteHeader>
 
           {isFavoritesLoading ? (
             <p className="list-chats-favorites-status">Carregando favoritos...</p>
@@ -1405,7 +1407,7 @@ export function ListChats() {
           {!isFavoritesLoading && !favoritesError && favoriteMessages.length > 0 ? (
             <div className="list-chats-favorites-list">
               {favoriteMessages.map((favoriteItem) => (
-                <button
+                <RouteButton
                   className="list-chats-favorite-item"
                   key={favoriteItem.messageId}
                   onClick={() => openFavoriteDirectMessage(favoriteItem)}
@@ -1434,30 +1436,30 @@ export function ListChats() {
                       {favoriteItem.isSentByLoggedUser ? "Enviada por voce" : "Recebida"}
                     </span>
                   </span>
-                </button>
+                </RouteButton>
               ))}
             </div>
           ) : null}
         </section>
       ) : isCreateGroupOpen ? (
         <section className="list-chats-group-creator">
-          <header className="list-chats-group-creator-header">
+          <RouteHeader className="list-chats-group-creator-header">
             <div className="list-chats-group-creator-title-wrap">
               <h2 className="list-chats-group-creator-title">Criar Grupo</h2>
               <p className="list-chats-group-creator-subtitle">
                 Escolha foto, integrantes e crie agora ou agende.
               </p>
             </div>
-            <button
+            <RouteButton
               className="list-chats-group-creator-close-button"
               onClick={closeCreateGroupMenu}
               type="button"
             >
               Fechar
-            </button>
-          </header>
+            </RouteButton>
+          </RouteHeader>
 
-          <button
+          <RouteButton
             className="list-chats-group-avatar-button"
             onClick={openGroupAvatarPicker}
             type="button"
@@ -1471,7 +1473,7 @@ export function ListChats() {
             ) : (
               <span className="list-chats-group-avatar-placeholder">Selecionar foto do grupo</span>
             )}
-          </button>
+          </RouteButton>
           <input
             accept="image/*,.gif"
             className="list-chats-group-avatar-input-hidden"
@@ -1516,7 +1518,7 @@ export function ListChats() {
                 ) : null}
                 {!isGroupMemberSearchLoading && !groupMemberSearchError
                   ? groupMemberSearchResults.map((profile) => (
-                    <button
+                    <RouteButton
                       className="list-chats-group-members-dropdown-item"
                       key={profile.id}
                       onClick={() => addGroupMember(profile)}
@@ -1536,7 +1538,7 @@ export function ListChats() {
                       <span className="list-chats-group-members-dropdown-name">
                         @{profile.username}
                       </span>
-                    </button>
+                    </RouteButton>
                   ))
                   : null}
               </div>
@@ -1552,13 +1554,13 @@ export function ListChats() {
               selectedGroupMembers.map((member) => (
                 <span className="list-chats-group-member-chip" key={member.id}>
                   @{member.userName}
-                  <button
+                  <RouteButton
                     className="list-chats-group-member-chip-remove"
                     onClick={() => removeGroupMember(member.id)}
                     type="button"
                   >
                     x
-                  </button>
+                  </RouteButton>
                 </span>
               ))
             )}
@@ -1573,20 +1575,20 @@ export function ListChats() {
           />
 
           <div className="list-chats-group-actions">
-            <button
+            <RouteButton
               className="list-chats-group-create-button"
               onClick={createGroupNow}
               type="button"
             >
               Criar grupo
-            </button>
-            <button
+            </RouteButton>
+            <RouteButton
               className="list-chats-group-schedule-button"
               onClick={scheduleGroupCreation}
               type="button"
             >
               Agendar criacao
-            </button>
+            </RouteButton>
           </div>
 
           {groupCreationError ? (
@@ -1623,24 +1625,24 @@ export function ListChats() {
       <div className="floating-plus-menu" ref={floatingPlusMenuRef}>
         {isFloatingPlusMenuOpen ? (
           <div className="floating-plus-dropdown">
-            <button
+            <RouteButton
               className="floating-plus-dropdown-item"
               onClick={openCreateGroupFromFloatingMenu}
               type="button"
             >
               Criar grupo
-            </button>
-            <button
+            </RouteButton>
+            <RouteButton
               className="floating-plus-dropdown-item"
               onClick={openCreateStoryMenu}
               type="button"
             >
               Criar story
-            </button>
+            </RouteButton>
           </div>
         ) : null}
 
-        <button
+        <RouteButton
           aria-expanded={isFloatingPlusMenuOpen}
           aria-haspopup="menu"
           className="floating-plus-button"
@@ -1648,9 +1650,13 @@ export function ListChats() {
           type="button"
         >
           <BsPlusCircle className="floating-plus-button-icon" size={16} />
-        </button>
+        </RouteButton>
       </div>
     </main>
   );
 }
+
+
+
+
 

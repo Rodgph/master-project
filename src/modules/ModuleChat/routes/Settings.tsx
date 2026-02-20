@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { EdgeBackButton } from "../Components/EdgeBackButton";
+import { EdgeBackButton } from "../components/layout/EdgeBackButton";
+import { RouteHeader } from "../components/layout/RouteHeader";
+import { RouteButton } from "../components/buttons/RouteButton";
 import { clearLoggedUser } from "../auth/loggedUser";
 import {
   getPauseAnimatedMediaEnabled,
   setPauseAnimatedMediaEnabled,
   subscribePauseAnimatedMediaEnabled,
 } from "../auth/mediaPerformanceSettings";
+import "./Settings.css";
 
 export function Settings() {
   const navigate = useNavigate();
@@ -30,130 +33,39 @@ export function Settings() {
   }
 
   return (
-    <main
-      style={{
-        backgroundColor: "#000000",
-        borderRadius: "20px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "8px",
-        maxWidth: "400px",
-        minHeight: "100vh",
-        padding: "8px",
-        position: "relative",
-        width: "100%",
-      }}
-    >
+    <main className="settings-page">
       <EdgeBackButton ariaLabel="Voltar" enableEscape={false} fallbackPath="/" />
-      <header
-        style={{
-          alignItems: "center",
-          backgroundColor: "#020202",
-          borderRadius: "18px",
-          display: "flex",
-          gap: "10px",
-          padding: "10px",
-        }}
-      >
-        <strong style={{ color: "#f5f5f5", fontSize: "14px" }}>Configuracoes</strong>
-      </header>
+      <RouteHeader className="settings-header">
+        <strong className="settings-title">Configuracoes</strong>
+      </RouteHeader>
 
-      <section
-        style={{
-          backgroundColor: "#020202",
-          borderRadius: "18px",
-          color: "#f5f5f5",
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          padding: "14px",
-        }}
-      >
-        <button
+      <section className="settings-section">
+        <RouteButton
           aria-pressed={isPauseAnimatedMediaEnabled}
+          className="settings-button settings-toggle-button"
           onClick={togglePauseAnimatedMedia}
-          style={{
-            alignItems: "center",
-            backgroundColor: "transparent",
-            border: "1px solid #2b2b2b",
-            borderRadius: "10px",
-            color: "#f5f5f5",
-            cursor: "pointer",
-            display: "flex",
-            justifyContent: "space-between",
-            maxHeight: "none",
-            maxWidth: "none",
-            minHeight: "38px",
-            minWidth: "100%",
-            padding: "0 10px",
-            width: "100%",
-          }}
           type="button"
         >
           <span>Pausar video/gif</span>
           <span
-            style={{
-              color: isPauseAnimatedMediaEnabled ? "#00ff66" : "#8a8a8a",
-              fontSize: "12px",
-              fontWeight: 700,
-            }}
+            className={`settings-toggle-state ${isPauseAnimatedMediaEnabled ? "settings-toggle-state--on" : "settings-toggle-state--off"}`}
           >
             {isPauseAnimatedMediaEnabled ? "ON" : "OFF"}
           </span>
-        </button>
-        <button
-          style={{
-            backgroundColor: "transparent",
-            border: "1px solid #2b2b2b",
-            borderRadius: "10px",
-            color: "#f5f5f5",
-            cursor: "pointer",
-            maxHeight: "none",
-            maxWidth: "none",
-            minHeight: "38px",
-            minWidth: "100%",
-            width: "100%",
-          }}
-          type="button"
-        >
+        </RouteButton>
+        <RouteButton className="settings-button" type="button">
           Notificacoes
-        </button>
-        <button
-          style={{
-            backgroundColor: "transparent",
-            border: "1px solid #2b2b2b",
-            borderRadius: "10px",
-            color: "#f5f5f5",
-            cursor: "pointer",
-            maxHeight: "none",
-            maxWidth: "none",
-            minHeight: "38px",
-            minWidth: "100%",
-            width: "100%",
-          }}
-          type="button"
-        >
+        </RouteButton>
+        <RouteButton className="settings-button" type="button">
           Aparencia
-        </button>
-        <button
-          onClick={logout}
-          style={{
-            backgroundColor: "#2a1010",
-            border: "1px solid #5a1e1e",
-            borderRadius: "10px",
-            color: "#ffacac",
-            cursor: "pointer",
-            maxHeight: "none",
-            maxWidth: "none",
-            minHeight: "38px",
-            minWidth: "100%",
-            width: "100%",
-          }}
-          type="button"
-        >
+        </RouteButton>
+        <RouteButton className="settings-button settings-button--danger" onClick={logout} type="button">
           Sair da conta
-        </button>
+        </RouteButton>
       </section>
     </main>
   );
 }
+
+
+

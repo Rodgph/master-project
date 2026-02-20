@@ -12,7 +12,10 @@ import { FiVolume2, FiVolumeX } from "react-icons/fi";
 import { GoGear } from "react-icons/go";
 import { IoClose } from "react-icons/io5";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { EdgeBackButton } from "../Components/EdgeBackButton";
+import { EdgeBackButton } from "../components/layout/EdgeBackButton";
+import { RouteFooter } from "../components/layout/RouteFooter";
+import { RouteHeader } from "../components/layout/RouteHeader";
+import { RouteButton } from "../components/buttons/RouteButton";
 import { sendConversationMessage } from "../auth/directMessageService";
 import { getLoggedUser } from "../auth/loggedUser";
 import {
@@ -530,7 +533,7 @@ export function ViewProfileInChat() {
         <div className="view-profile-top">
           <div className="ChatCurrentStoryUser">
             {Array.from({ length: storyIndicatorsCount }).map((_, index) => (
-              <button
+              <RouteButton
                 aria-label={`Abrir story ${index + 1}`}
                 className="ChatCurrentStoryIndicator"
                 key={`view-profile-story-indicator-${index}`}
@@ -569,7 +572,7 @@ export function ViewProfileInChat() {
           </div>
         </section>
 
-        <footer className="FooterProfileChat">
+        <RouteFooter className="FooterProfileChat">
           <input
             className="direct-message-input"
             disabled={!loggedUserId || !recipientProfileId || isSendingMessage}
@@ -579,24 +582,24 @@ export function ViewProfileInChat() {
             type="text"
             value={messageInput}
           />
-          <button className="ButtonVideoShow" onClick={toggleVideoVisibility} type="button">
+          <RouteButton className="ButtonVideoShow" onClick={toggleVideoVisibility} type="button">
             {isVideoVisible ? <BiHide /> : <BiShow />}
-          </button>
-          <button className="ButtonMoveVideoProfile" type="button">
+          </RouteButton>
+          <RouteButton className="ButtonMoveVideoProfile" type="button">
             <BsArrowsMove />
-          </button>
-          <button className="ButtonConfig" type="button">
+          </RouteButton>
+          <RouteButton className="ButtonConfig" type="button">
             <GoGear aria-hidden="true" />
-          </button>
-          <button
+          </RouteButton>
+          <RouteButton
             className="ButtonActiveSoundVideoProfile"
             disabled={bannerType !== "video" || isPauseAnimatedMediaEnabled}
             onClick={toggleVideoSound}
             type="button"
           >
             {isVideoMuted ? <FiVolumeX /> : <FiVolume2 />}
-          </button>
-        </footer>
+          </RouteButton>
+        </RouteFooter>
         {messageError ? <p className="direct-message-status">{messageError}</p> : null}
       </div>
 
@@ -612,18 +615,18 @@ export function ViewProfileInChat() {
               event.stopPropagation();
             }}
           >
-            <header className="view-profile-users-overlay-header">
+            <RouteHeader className="view-profile-users-overlay-header">
               <strong className="view-profile-users-overlay-title">
                 {usersOverlayMode === "followers" ? "Seguidores" : "Seguindo"}
               </strong>
-              <button
+              <RouteButton
                 className="view-profile-users-overlay-close"
                 onClick={closeUsersOverlay}
                 type="button"
               >
                 <IoClose size={16} />
-              </button>
-            </header>
+              </RouteButton>
+            </RouteHeader>
 
             <div className="view-profile-users-overlay-list">
               {isUsersOverlayLoading ? (
@@ -641,7 +644,7 @@ export function ViewProfileInChat() {
               ) : null}
               {!isUsersOverlayLoading && !usersOverlayError
                 ? usersOverlayItems.map((profileItem) => (
-                    <button
+                    <RouteButton
                       className="view-profile-users-overlay-item"
                       key={profileItem.id}
                       onClick={() => openSelectedUserProfile(profileItem)}
@@ -659,7 +662,7 @@ export function ViewProfileInChat() {
                         )}
                       </span>
                       <span className="view-profile-users-overlay-name">@{profileItem.username}</span>
-                    </button>
+                    </RouteButton>
                   ))
                 : null}
             </div>
@@ -669,3 +672,6 @@ export function ViewProfileInChat() {
     </main>
   );
 }
+
+
+

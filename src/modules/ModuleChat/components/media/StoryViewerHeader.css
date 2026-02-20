@@ -1,0 +1,23 @@
+.story-viewer-profile-meta{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.story-viewer-profile-avatar{
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  background-color: black;
+}
+img{
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+}
+.story-viewer-header-actions{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { mediaRouter } from "./routes/media.js";
 import { storiesRouter } from "./routes/stories.js";
+import openaiRouter from "./routes/openai.js";
 
 const app = express();
 const PORT = Number(process.env.PORT || 8787);
@@ -15,6 +16,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/media", mediaRouter);
 app.use("/stories", storiesRouter);
+app.use("/api/openai", openaiRouter);
 
 app.use((err, _req, res, _next) => {
   const message = err instanceof Error ? err.message : "Internal error";

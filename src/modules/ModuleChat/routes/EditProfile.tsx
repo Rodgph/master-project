@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { EdgeBackButton } from "../Components/EdgeBackButton";
+import { EdgeBackButton } from "../components/layout/EdgeBackButton";
 import { Navigate } from "react-router-dom";
 import {
   getLoggedUser,
@@ -15,6 +15,7 @@ import {
   type LoggedUser,
   type LoggedUserBannerType,
 } from "../auth/loggedUser";
+import { RouteButton } from "../components/buttons/RouteButton";
 import {
   getLoggedUserProfileById,
   updateLoggedUserProfile,
@@ -542,7 +543,7 @@ export function EditProfile() {
             className="edit-profile-avatar-menu-wrap"
             ref={avatarMenuContainerRef}
           >
-            <button
+            <RouteButton
               className="edit-profile-avatar-button"
               onContextMenu={openAvatarContextMenu}
               onClick={() => setIsAvatarMenuOpen((currentState) => !currentState)}
@@ -557,31 +558,31 @@ export function EditProfile() {
               ) : (
                 <div className="profile-avatar" />
               )}
-            </button>
+            </RouteButton>
 
             {isAvatarMenuOpen ? (
               <div className="edit-profile-avatar-menu">
-                <button
+                <RouteButton
                   className="edit-profile-avatar-menu-action"
                   onClick={openAvatarUrlPrompt}
                   type="button"
                 >
                   Usar URL
-                </button>
-                <button
+                </RouteButton>
+                <RouteButton
                   className="edit-profile-avatar-menu-action"
                   onClick={openAvatarFileExplorer}
                   type="button"
                 >
                   Abrir explorador de arquivo
-                </button>
-                <button
+                </RouteButton>
+                <RouteButton
                   className="edit-profile-avatar-menu-action"
                   onClick={openAvatarAdjustMenu}
                   type="button"
                 >
                   Ajustar imagem
-                </button>
+                </RouteButton>
               </div>
             ) : null}
           </div>
@@ -613,13 +614,13 @@ export function EditProfile() {
               type="text"
               value={bio}
             />
-            <button
+            <RouteButton
               className="edit-profile-submit-button"
               disabled={isSaving}
               type="submit"
             >
               {isSaving ? "Salvando..." : "Salvar alteracoes"}
-            </button>
+            </RouteButton>
           </form>
 
           {feedbackMessage ? (
@@ -645,20 +646,20 @@ export function EditProfile() {
             top: `${backgroundMenuPosition.y}px`,
           }}
         >
-          <button
+          <RouteButton
             className="edit-profile-background-menu-action"
             onClick={() => openBackgroundPicker("banner")}
             type="button"
           >
             Alterar banner
-          </button>
-          <button
+          </RouteButton>
+          <RouteButton
             className="edit-profile-background-menu-action"
             onClick={() => openBackgroundPicker("color")}
             type="button"
           >
             Alterar para cor
-          </button>
+          </RouteButton>
         </div>
       ) : null}
 
@@ -747,21 +748,21 @@ export function EditProfile() {
             </label>
 
             <div className="edit-profile-adjust-actions">
-              <button
+              <RouteButton
                 className="edit-profile-adjust-cancel"
                 onClick={() => setIsAvatarAdjustOpen(false)}
                 type="button"
               >
                 Cancelar
-              </button>
-              <button
+              </RouteButton>
+              <RouteButton
                 className="edit-profile-adjust-apply"
                 disabled={isApplyingAvatarAdjust}
                 onClick={applyAvatarAdjust}
                 type="button"
               >
                 {isApplyingAvatarAdjust ? "Aplicando..." : "Aplicar ajuste"}
-              </button>
+              </RouteButton>
             </div>
 
             {avatarUrl && avatarUrl.startsWith("http") ? (
@@ -775,3 +776,6 @@ export function EditProfile() {
     </main>
   );
 }
+
+
+

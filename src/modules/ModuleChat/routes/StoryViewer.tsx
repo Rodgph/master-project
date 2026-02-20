@@ -1,8 +1,9 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BsEmojiSmile, BsMic, BsSend } from "react-icons/bs";
-import { IoClose } from "react-icons/io5";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
-import { EdgeBackButton } from "../Components/EdgeBackButton";
+import { EdgeBackButton } from "../components/layout/EdgeBackButton";
+import { StoryViewerFooter } from "../components/media/StoryViewerFooter";
+import { StoryViewerHeader } from "../components/media/StoryViewerHeader";
+import { StoryViewerNavButton } from "../components/buttons/StoryViewerNavButton";
 import { sendConversationMessage } from "../auth/directMessageService";
 import { getLoggedUser } from "../auth/loggedUser";
 import { getProfilesVisualByIds } from "../auth/profileService";
@@ -18,6 +19,7 @@ type StoryViewerState = {
 const STORY_DEFAULT_DURATION_MS = 7000;
 const STORY_PROGRESS_TICK_MS = 60;
 const STORY_SYNC_INTERVAL_MS = 3000;
+const STORY_REPLY_PREFIX = "[Resposta de story]";
 
 function getUniqueProfileFeed(profileId: string, inputProfileIds?: string[]) {
   const ids = [profileId, ...(inputProfileIds ?? [])].map((value) => value.trim()).filter(Boolean);
@@ -32,7 +34,9 @@ export function StoryViewer() {
   const isPauseAnimatedMediaEnabled = usePauseAnimatedMedia();
   const viewerState = (location.state as StoryViewerState | null) ?? null;
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const surfaceRef = useRef<HTMLElement | null>(null);
   const requestedStoryIndexRef = useRef<number | null>(null);
+  const attachmentInputRef = useRef<HTMLInputElement | null>(null);
 
   const profileId = profileIdParam?.trim() ?? "";
   const feedProfileIds = useMemo(
@@ -45,15 +49,25 @@ export function StoryViewer() {
   const [profileAvatarUrl, setProfileAvatarUrl] = useState("");
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
   const [currentStoryProgress, setCurrentStoryProgress] = useState(0);
-  const [messageInput, setMessageInput] = useState("");
-  const [messageFeedback, setMessageFeedback] = useState("");
-  const [isSendingMessage, setIsSendingMessage] = useState(false);
+  const [isPointerHoldPaused, setIsPointerHoldPaused] = useState(false);
+  const [isSpaceHoldPaused, setIsSpaceHoldPaused] = useState(false);
+  const [isButtonHoldPaused, setIsButtonHoldPaused] = useState(false);
+  const [storyVolume, setStoryVolume] = useState(1);
+  const [showVolumeIndicator, setShowVolumeIndicator] = useState(false);
+  const [storyReplyInput, setStoryReplyInput] = useState("");
+  const [replyFeedback, setReplyFeedback] = useState("");
+  const [isSendingReply, setIsSendingReply] = useState(false);
+  const [isVoiceButtonActive, setIsVoiceButtonActive] = useState(false);
+  const lastNonZeroVolumeRef = useRef(1);
+  const volumeIndicatorTimeoutRef = useRef<number | null>(null);
 
   const activeStory = stories[currentStoryIndex] ?? null;
+  const canReplyToStory = Boolean(loggedUserId && profileId && loggedUserId !== profileId);
   const isAnimatedStoryPaused =
     isPauseAnimatedMediaEnabled &&
     (activeStory?.mediaType === "video" || activeStory?.mediaType === "gif");
   const isVideoStory = activeStory?.mediaType === "video" && !isPauseAnimatedMediaEnabled;
+  const isStoryPausedByHold = isPointerHoldPaused || isSpaceHoldPaused || isButtonHoldPaused;
 
   const openProfileStoryFromFeed = useCallback(
     (direction: "next" | "previous") => {
@@ -209,7 +223,7 @@ export function StoryViewer() {
   }, [profileId, syncStories]);
 
   useEffect(() => {
-    if (!activeStory || isVideoStory) {
+    if (!activeStory || isVideoStory || isStoryPausedByHold) {
       return;
     }
 
@@ -231,7 +245,7 @@ export function StoryViewer() {
     return () => {
       window.clearInterval(timer);
     };
-  }, [activeStory, isVideoStory, openNextStory]);
+  }, [activeStory, isStoryPausedByHold, isVideoStory, openNextStory]);
 
   useEffect(() => {
     setCurrentStoryProgress(0);
@@ -244,6 +258,178 @@ export function StoryViewer() {
     }
   }, [currentStoryIndex, profileId]);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== "Space") {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+
+      if (
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      setIsSpaceHoldPaused(true);
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.code === "Space") {
+        event.preventDefault();
+        setIsSpaceHoldPaused(false);
+      }
+    };
+
+    const handleBlur = () => {
+      setIsSpaceHoldPaused(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("blur", handleBlur);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", handleBlur);
+    };
+  }, []);
+
+  useEffect(() => {
+    const videoElement = videoRef.current;
+
+    if (!videoElement) {
+      return;
+    }
+
+    videoElement.volume = Math.max(0, Math.min(1, storyVolume));
+    videoElement.muted = storyVolume <= 0.001;
+  }, [storyVolume, currentStoryIndex, isVideoStory]);
+
+  useEffect(() => {
+    const videoElement = videoRef.current;
+
+    if (!videoElement || !isVideoStory) {
+      return;
+    }
+
+    if (isStoryPausedByHold) {
+      videoElement.pause();
+      return;
+    }
+
+    void videoElement.play().catch(() => {
+      // ignore autoplay/gesture restrictions
+    });
+  }, [currentStoryIndex, isStoryPausedByHold, isVideoStory]);
+
+  const adjustStoryVolume = useCallback((delta: number) => {
+    setShowVolumeIndicator(true);
+    if (volumeIndicatorTimeoutRef.current !== null) {
+      window.clearTimeout(volumeIndicatorTimeoutRef.current);
+    }
+    volumeIndicatorTimeoutRef.current = window.setTimeout(() => {
+      setShowVolumeIndicator(false);
+      volumeIndicatorTimeoutRef.current = null;
+    }, 900);
+
+    setStoryVolume((currentVolume) => {
+      const nextVolume = Math.max(0, Math.min(1, currentVolume + delta));
+      if (nextVolume > 0.001) {
+        lastNonZeroVolumeRef.current = nextVolume;
+      }
+      return Number(nextVolume.toFixed(2));
+    });
+  }, []);
+
+  function toggleMuteStory() {
+    setShowVolumeIndicator(true);
+    if (volumeIndicatorTimeoutRef.current !== null) {
+      window.clearTimeout(volumeIndicatorTimeoutRef.current);
+    }
+    volumeIndicatorTimeoutRef.current = window.setTimeout(() => {
+      setShowVolumeIndicator(false);
+      volumeIndicatorTimeoutRef.current = null;
+    }, 900);
+
+    setStoryVolume((currentVolume) => {
+      if (currentVolume <= 0.001) {
+        const restoredVolume = Math.max(0.05, Math.min(1, lastNonZeroVolumeRef.current || 1));
+        return Number(restoredVolume.toFixed(2));
+      }
+
+      lastNonZeroVolumeRef.current = currentVolume;
+      return 0;
+    });
+  }
+
+  useEffect(() => {
+    const surfaceElement = surfaceRef.current;
+
+    if (!surfaceElement) {
+      return;
+    }
+
+    const handleNativeWheel = (event: WheelEvent) => {
+      const target = event.target as HTMLElement | null;
+
+      if (
+        target?.closest(".story-viewer-close-button") ||
+        target?.closest(".story-viewer-hold-button") ||
+        target?.closest(".story-viewer-volume-controls") ||
+        target?.closest(".story-viewer-footer")
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      const direction = event.deltaY > 0 ? -0.05 : 0.05;
+      adjustStoryVolume(direction);
+    };
+
+    surfaceElement.addEventListener("wheel", handleNativeWheel, { passive: false });
+
+    return () => {
+      surfaceElement.removeEventListener("wheel", handleNativeWheel);
+    };
+  }, [adjustStoryVolume]);
+
+  useEffect(() => {
+    return () => {
+      if (volumeIndicatorTimeoutRef.current !== null) {
+        window.clearTimeout(volumeIndicatorTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  function handleSurfacePointerDownCapture(event: React.PointerEvent<HTMLElement>) {
+    if (event["button"] !== 0) {
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+
+    if (
+      target?.closest(".story-viewer-close-button") ||
+      target?.closest(".story-viewer-hold-button") ||
+      target?.closest(".story-viewer-volume-controls") ||
+      target?.closest(".story-viewer-footer")
+    ) {
+      return;
+    }
+
+    setIsPointerHoldPaused(true);
+  }
+
+  function handleSurfacePointerUpCapture() {
+    setIsPointerHoldPaused(false);
+  }
+
   if (!loggedUserId) {
     return <Navigate replace to="/login" />;
   }
@@ -252,46 +438,68 @@ export function StoryViewer() {
     return <Navigate replace to="/" />;
   }
 
-  async function handleSendMessage(event: FormEvent<HTMLFormElement>) {
+  function closeStoryViewer() {
+    navigate("/");
+  }
+
+  function openAttachmentPicker() {
+    attachmentInputRef.current?.click();
+  }
+
+  async function handleStoryReplySubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const messageBody = messageInput.trim();
-
-    if (!messageBody || !profileId || !loggedUserId || isSendingMessage) {
+    if (!canReplyToStory || !loggedUserId || !profileId || isSendingReply) {
+      if (!canReplyToStory) {
+        setReplyFeedback("Nao e possivel responder ao proprio story.");
+      }
       return;
     }
 
-    if (profileId === loggedUserId) {
-      setMessageFeedback("Nao da para enviar mensagem para seu proprio story.");
+    const messageBody = storyReplyInput.trim();
+
+    if (!messageBody) {
       return;
     }
 
-    setIsSendingMessage(true);
-    setMessageFeedback("");
+    setIsSendingReply(true);
+    setReplyFeedback("");
+
+    const storyMediaType = activeStory?.mediaType;
+    const storyMediaUrl =
+      typeof activeStory?.mediaUrl === "string" ? activeStory.mediaUrl.trim() : "";
+    const canAttachStoryMedia =
+      (storyMediaType === "image" || storyMediaType === "gif" || storyMediaType === "video") &&
+      Boolean(storyMediaUrl);
 
     try {
       await sendConversationMessage({
-        body: messageBody,
+        body: `${STORY_REPLY_PREFIX} ${messageBody}`,
+        mediaUrl: canAttachStoryMedia ? storyMediaUrl : null,
+        messageType: canAttachStoryMedia ? storyMediaType : "text",
         recipientProfileId: profileId,
         senderProfileId: loggedUserId,
       });
-      setMessageInput("");
-      setMessageFeedback("");
+      setStoryReplyInput("");
+      setReplyFeedback("Resposta enviada.");
     } catch (error) {
-      setMessageFeedback(error instanceof Error ? error.message : "Falha ao enviar mensagem.");
+      setReplyFeedback(error instanceof Error ? error.message : "Falha ao enviar resposta.");
     } finally {
-      setIsSendingMessage(false);
+      setIsSendingReply(false);
     }
-  }
-
-  function closeStoryViewer() {
-    navigate("/");
   }
 
   return (
     <main className="story-viewer-page">
       <EdgeBackButton ariaLabel="Voltar" enableEscape={false} fallbackPath="/" />
-      <section className="story-viewer-surface">
+      <section
+        className="story-viewer-surface"
+        onPointerDownCapture={handleSurfacePointerDownCapture}
+        onPointerUpCapture={handleSurfacePointerUpCapture}
+        onPointerCancelCapture={handleSurfacePointerUpCapture}
+        onPointerLeave={handleSurfacePointerUpCapture}
+        ref={surfaceRef}
+      >
         <div className="story-viewer-top-overlay">
           <div className="story-viewer-progress-row">
             {stories.map((story, index) => (
@@ -310,31 +518,16 @@ export function StoryViewer() {
               </span>
             ))}
           </div>
-
-          <div className="story-viewer-header-row">
-            <div className="story-viewer-profile-meta">
-              <span className="story-viewer-profile-avatar">
-                {profileAvatarUrl ? (
-                  <img
-                    alt={`Avatar de @${profileName}`}
-                    className="story-viewer-profile-avatar-image"
-                    src={profileAvatarUrl}
-                  />
-                ) : (
-                  profileName.slice(0, 2).toUpperCase()
-                )}
-              </span>
-              <strong className="story-viewer-profile-name">@{profileName}</strong>
-            </div>
-
-            <button
-              className="story-viewer-close-button"
-              onClick={closeStoryViewer}
-              type="button"
-            >
-              <IoClose size={18} />
-            </button>
-          </div>
+          <StoryViewerHeader
+            closeStoryViewer={closeStoryViewer}
+            isStoryPausedByHold={isStoryPausedByHold}
+            profileAvatarUrl={profileAvatarUrl}
+            profileName={profileName}
+            setIsButtonHoldPaused={setIsButtonHoldPaused}
+            showVolumeIndicator={showVolumeIndicator}
+            storyVolume={storyVolume}
+            toggleMuteStory={toggleMuteStory}
+          />
         </div>
 
         <div className="story-viewer-media-stage">
@@ -343,7 +536,7 @@ export function StoryViewer() {
               autoPlay
               className="story-viewer-media"
               loop={false}
-              muted={false}
+              muted={storyVolume <= 0.001}
               onEnded={openNextStory}
               onTimeUpdate={(event) => {
                 const target = event.currentTarget;
@@ -389,42 +582,29 @@ export function StoryViewer() {
             <p className="story-viewer-caption">{activeStory.textOverlay}</p>
           ) : null}
         </div>
-
-        <button
-          aria-label="Story anterior"
-          className="story-viewer-nav-zone story-viewer-nav-zone--left"
-          onClick={openPreviousStory}
-          type="button"
+        <StoryViewerNavButton ariaLabel="Story anterior" direction="left" onClick={openPreviousStory} />
+        <StoryViewerNavButton ariaLabel="Proximo story" direction="right" onClick={openNextStory} />
+        <StoryViewerFooter
+          attachmentInputRef={attachmentInputRef}
+          canReplyToStory={canReplyToStory}
+          isSendingReply={isSendingReply}
+          isVoiceButtonActive={isVoiceButtonActive}
+          onAttachmentChange={() => {
+            if (attachmentInputRef.current) {
+              attachmentInputRef.current.value = "";
+            }
+          }}
+          onChangeReplyInput={setStoryReplyInput}
+          onSubmit={handleStoryReplySubmit}
+          openAttachmentPicker={openAttachmentPicker}
+          setIsVoiceButtonActive={setIsVoiceButtonActive}
+          storyReplyInput={storyReplyInput}
         />
-        <button
-          aria-label="Proximo story"
-          className="story-viewer-nav-zone story-viewer-nav-zone--right"
-          onClick={openNextStory}
-          type="button"
-        />
-
-        <form className="story-viewer-message-bar" onSubmit={handleSendMessage}>
-          <input
-            className="story-viewer-message-input"
-            name="storyReply"
-            onChange={(event) => setMessageInput(event.target.value)}
-            placeholder="Send message"
-            type="text"
-            value={messageInput}
-          />
-          <button className="story-viewer-message-icon-button" disabled={isSendingMessage} type="submit">
-            <BsSend size={14} />
-          </button>
-          <button className="story-viewer-message-icon-button" type="button">
-            <BsEmojiSmile size={14} />
-          </button>
-          <button className="story-viewer-message-icon-button" type="button">
-            <BsMic size={14} />
-          </button>
-        </form>
-
-        {messageFeedback ? <p className="story-viewer-feedback">{messageFeedback}</p> : null}
+        {replyFeedback ? <p className="story-viewer-footer-feedback">{replyFeedback}</p> : null}
       </section>
     </main>
   );
 }
+
+
+

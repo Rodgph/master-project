@@ -1,7 +1,8 @@
 import { type ChangeEvent, type DragEvent, type FormEvent, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { EdgeBackButton } from "../Components/EdgeBackButton";
-import { ImageEditorModal } from "../Components/ImageEditorModal";
+import { EdgeBackButton } from "../components/layout/EdgeBackButton";
+import { ImageEditorModal } from "../components/media/ImageEditorModal";
+import { RouteButton } from "../components/buttons/RouteButton";
 import { getLoggedUser } from "../auth/loggedUser";
 import { createProfileStory, type StoryMediaType } from "../auth/storyService";
 import { usePauseAnimatedMedia } from "../hooks/usePauseAnimatedMedia";
@@ -407,9 +408,9 @@ export function CreateStory() {
             />
           ) : null}
           {mediaDraft?.type === "image" ? (
-            <button className="create-story-edit-media-button" onClick={openImageEditor} type="button">
+            <RouteButton className="create-story-edit-media-button" onClick={openImageEditor} type="button">
               Editar imagem
-            </button>
+            </RouteButton>
           ) : null}
 
           {mediaDraft &&
@@ -443,30 +444,30 @@ export function CreateStory() {
 
         <section className="create-story-actions">
           <div className="create-story-mode-switch">
-            <button
+            <RouteButton
               className={`create-story-mode-button${!isTextMode ? " create-story-mode-button--active" : ""}`}
               onClick={activateMediaMode}
               type="button"
             >
               Midia
-            </button>
-            <button
+            </RouteButton>
+            <RouteButton
               className={`create-story-mode-button${isTextMode ? " create-story-mode-button--active" : ""}`}
               onClick={activateTextMode}
               type="button"
             >
               Texto
-            </button>
+            </RouteButton>
           </div>
 
           {!isTextMode ? (
-            <button
+            <RouteButton
               className="create-story-media-button"
               onClick={openMediaExplorer}
               type="button"
             >
               Escolher arquivo(s)
-            </button>
+            </RouteButton>
           ) : (
             <label className="create-story-color-control">
               Cor do fundo
@@ -500,9 +501,9 @@ export function CreateStory() {
             value={storyCaption}
           />
 
-          <button className="create-story-queue-add-button" onClick={addCurrentDraftToQueue} type="button">
+          <RouteButton className="create-story-queue-add-button" onClick={addCurrentDraftToQueue} type="button">
             Adicionar story na fila
-          </button>
+          </RouteButton>
 
           {storyQueue.length > 0 ? (
             <section className="create-story-queue">
@@ -530,30 +531,30 @@ export function CreateStory() {
                       {index + 1}. {queueItem.previewLabel}
                     </span>
                     <div className="create-story-queue-item-actions">
-                      <button
+                      <RouteButton
                         className="create-story-queue-item-move"
                         disabled={index === 0}
                         onClick={() => moveQueueItem(index, index - 1)}
                         type="button"
                       >
                         ↑
-                      </button>
-                      <button
+                      </RouteButton>
+                      <RouteButton
                         className="create-story-queue-item-move"
                         disabled={index === storyQueue.length - 1}
                         onClick={() => moveQueueItem(index, index + 1)}
                         type="button"
                       >
                         ↓
-                      </button>
+                      </RouteButton>
                     </div>
-                    <button
+                    <RouteButton
                       className="create-story-queue-item-remove"
                       onClick={() => removeQueueItem(queueItem.id)}
                       type="button"
                     >
                       Remover
-                    </button>
+                    </RouteButton>
                   </div>
                 ))}
               </div>
@@ -562,11 +563,14 @@ export function CreateStory() {
 
           {feedbackMessage ? <p className="create-story-feedback">{feedbackMessage}</p> : null}
 
-          <button className="create-story-publish-button" disabled={isPublishing} type="submit">
+          <RouteButton className="create-story-publish-button" disabled={isPublishing} type="submit">
             {isPublishing ? "Publicando..." : "Publicar stories"}
-          </button>
+          </RouteButton>
         </section>
       </form>
     </main>
   );
 }
+
+
+

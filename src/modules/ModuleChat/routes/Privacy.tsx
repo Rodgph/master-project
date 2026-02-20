@@ -1,8 +1,10 @@
-﻿import { IoChevronDown } from "react-icons/io5";
 import { useState, useRef, useEffect } from "react";
-import { EdgeBackButton } from "../Components/EdgeBackButton";
+import { EdgeBackButton } from "../components/layout/EdgeBackButton";
+import { RouteHeader } from "../components/layout/RouteHeader";
+import { RouteButton } from "../components/buttons/RouteButton";
 import { getLoggedUser } from "../auth/loggedUser";
 import { getPrivacySettings, updatePrivacySettings } from "../auth/profileService";
+import "./Privacy.css";
 
 export function Privacy() {
   const loggedUser = getLoggedUser();
@@ -16,13 +18,13 @@ export function Privacy() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const statusOptions = [
-    { value: "online", label: "Online", color: "#00FF66" },
-    { value: "away", label: "Ausente", color: "#FF7F50" },
-    { value: "busy", label: "NÃ£o perturbe", color: "#C7001B" },
-    { value: "offline", label: "Offline", color: "#888888" },
+    { value: "online", label: "Online" },
+    { value: "away", label: "Ausente" },
+    { value: "busy", label: "Nao perturbe" },
+    { value: "offline", label: "Offline" },
   ];
 
-  const currentStatus = statusOptions.find(option => option.value === selectedStatus);
+  const currentStatus = statusOptions.find((option) => option.value === selectedStatus);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -31,9 +33,9 @@ export function Privacy() {
       }
     }
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
@@ -50,13 +52,13 @@ export function Privacy() {
         setIsPrivate(settings.isPrivate);
         setAllowMessages(settings.allowMessages);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Falha ao carregar configuraÃ§Ãµes");
+        setError(err instanceof Error ? err.message : "Falha ao carregar configuracoes");
       } finally {
         setLoading(false);
       }
     }
 
-    loadSettings();
+    void loadSettings();
   }, [loggedUser?.id]);
 
   async function saveSettings(nextValues?: {
@@ -102,180 +104,69 @@ export function Privacy() {
     setAllowMessages(newValue);
     void saveSettings({ allowMessages: newValue });
   }
+
   return (
-    <main
-      style={{
-        backgroundColor: "#000000",
-        borderRadius: "20px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "8px",
-        maxWidth: "400px",
-        minHeight: "100vh",
-        padding: "8px",
-        position: "relative",
-        width: "100%",
-      }}
-    >
+    <main className="privacy-page">
       <EdgeBackButton ariaLabel="Voltar" enableEscape={false} fallbackPath="/" />
-      <header
-        style={{
-          alignItems: "center",
-          backgroundColor: "#020202",
-          borderRadius: "18px",
-          display: "flex",
-          gap: "10px",
-          padding: "10px",
-        }}
-      >
-        <strong style={{ color: "#f5f5f5", fontSize: "14px" }}>Privacidade</strong>
-      </header>
+      <RouteHeader className="privacy-header">
+        <strong className="privacy-title">Privacidade</strong>
+      </RouteHeader>
 
       {loading ? (
-        <div style={{ textAlign: "center", padding: "20px", color: "#f5f5f5" }}>
-          Carregando...
-        </div>
+        <div className="privacy-loading">Carregando...</div>
       ) : (
         <>
-          {error && (
-            <div style={{
-              backgroundColor: "#ff4444",
-              color: "#ffffff",
-              padding: "8px 12px",
-              borderRadius: "8px",
-              fontSize: "12px",
-              marginBottom: "8px"
-            }}>
-              {error}
-            </div>
-          )}
+          {error && <div className="privacy-error">{error}</div>}
 
-          <section
-            style={{
-              backgroundColor: "#020202",
-              borderRadius: "18px",
-              color: "#f5f5f5",
-              display: "flex",
-              flexDirection: "column",
-              gap: "12px",
-              padding: "14px",
-            }}
-          >
-            <label style={{ alignItems: "center", display: "flex", justifyContent: "space-between" }}>
+          <section className="privacy-section">
+            <label className="privacy-row">
               <span>Conta privada</span>
-              <input
-                type="checkbox"
-                checked={isPrivate}
-                onChange={handlePrivateChange}
-                disabled={saving}
-              />
+              <input checked={isPrivate} disabled={saving} onChange={handlePrivateChange} type="checkbox" />
             </label>
-            <label style={{ alignItems: "center", display: "flex", justifyContent: "space-between" }}>
+
+            <label className="privacy-row">
               <span>Status online</span>
-              <div ref={dropdownRef} style={{ position: "relative" }}>
-                <button
-                  onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
+              <div className="privacy-status-wrap" ref={dropdownRef}>
+                <RouteButton
+                  className="privacy-status-button"
                   disabled={saving}
-                  style={{
-                    alignItems: "center",
-                    backgroundColor: "#101010",
-                    border: "none",
-                    borderRadius: "8px",
-                    color: "#f5f5f5",
-                    cursor: saving ? "not-allowed" : "pointer",
-                    display: "flex",
-                    gap: "8px",
-                    padding: "6px 12px",
-                    fontSize: "12px",
-                    minWidth: "120px",
-                    justifyContent: "space-between",
-                  }}
+                  onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
                   type="button"
                 >
-                  <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                  <span className="privacy-status-current">
                     <span
-                      style={{
-                        backgroundColor: currentStatus?.color || "#00FF66",
-                        borderRadius: "50%",
-                        display: "inline-block",
-                        height: "8px",
-                        width: "8px",
-                      }}
+                      className={`privacy-status-dot privacy-status-dot--${currentStatus?.value || "online"}`}
                     />
                     {currentStatus?.label || "Online"}
                   </span>
-                  <IoChevronDown
-                    style={{
-                      transition: "transform 0.2s ease",
-                      transform: statusDropdownOpen ? "rotate(180deg)" : "rotate(0deg)",
-                    }}
-                  />
-                </button>
+                </RouteButton>
 
                 {statusDropdownOpen && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: "100%",
-                      right: "0",
-                      marginTop: "4px",
-                      backgroundColor: "#1a1a1a",
-                      border: "1px solid #333",
-                      borderRadius: "8px",
-                      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
-                      zIndex: 1000,
-                      minWidth: "140px",
-                    }}
-                  >
+                  <div className="privacy-status-menu">
                     {statusOptions.map((option) => (
-                      <button
+                      <RouteButton
+                        className="privacy-status-option"
+                        disabled={saving}
                         key={option.value}
                         onClick={() => handleStatusChange(option.value)}
-                        disabled={saving}
-                        style={{
-                          alignItems: "center",
-                          backgroundColor: "transparent",
-                          border: "none",
-                          color: "#f5f5f5",
-                          cursor: saving ? "not-allowed" : "pointer",
-                          display: "flex",
-                          gap: "8px",
-                          padding: "8px 12px",
-                          width: "100%",
-                          fontSize: "12px",
-                          justifyContent: "flex-start",
-                        }}
                         type="button"
-                        onMouseEnter={(e) => {
-                          if (!saving) e.currentTarget.style.backgroundColor = "#2a2a2a";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.backgroundColor = "transparent";
-                        }}
                       >
-                        <span
-                          style={{
-                            backgroundColor: option.color,
-                            borderRadius: "50%",
-                            display: "inline-block",
-                            height: "8px",
-                            width: "8px",
-                          }}
-                        />
+                        <span className={`privacy-status-dot privacy-status-dot--${option.value}`} />
                         {option.label}
-                      </button>
+                      </RouteButton>
                     ))}
                   </div>
                 )}
               </div>
             </label>
-            <label style={{ alignItems: "center", display: "flex", justifyContent: "space-between" }}>
+
+            <label className="privacy-row">
               <span>Permitir mensagens</span>
               <input
-                type="checkbox"
                 checked={allowMessages}
-                onChange={handleMessagesChange}
                 disabled={saving}
+                onChange={handleMessagesChange}
+                type="checkbox"
               />
             </label>
           </section>
@@ -284,4 +175,5 @@ export function Privacy() {
     </main>
   );
 }
+
 

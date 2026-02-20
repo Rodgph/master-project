@@ -1,0 +1,181 @@
+.list-chats-header{
+  width: 100%;
+  position: relative;
+}
+.list-chats-actions{
+  width: 100%;
+  display: flex;
+  gap: 10px;
+
+}
+.list-chats-search-wrap{
+  flex: 1;
+  position: relative;
+}
+.list-chats-search-results{
+  background: #020202;
+  border-radius: 20px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  left: 0;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 5px;
+  position: absolute;
+  top: calc(100% + 6px);
+  width: 100%;
+  z-index: 40;
+}
+
+.list-chats-search-result-status,
+.list-chats-search-result-item{
+  position: relative;
+  z-index: 1;
+}
+.list-chats-search-result-item{
+  align-items: center;
+  background: rgba(8, 8, 8, 0.52);
+  border: none;
+  border-radius: 12px;
+  color: #F5F5F5;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  max-height: none;
+  max-width: none;
+  min-height: 38px;
+  min-width: 100%;
+  overflow: hidden;
+  padding: 8px;
+  position: relative;
+  width: 100%;
+}
+.list-chats-search-result-item:hover{
+  background-color: rgba(36, 36, 36, 0.72);
+}
+
+.list-chats-search-result-item-video{
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
+  z-index: 0;
+}
+
+.list-chats-search-result-item-image{
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
+  z-index: 0;
+}
+
+.list-chats-search-result-item-overlay{
+  background: rgba(0, 0, 0, 0.55);
+  inset: 0;
+  position: absolute;
+  z-index: 0;
+}
+
+.list-chats-search-result-content{
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.list-chats-search-result-main-action{
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  justify-content: flex-start;
+  margin: 0;
+  max-height: none;
+  max-width: none;
+  min-height: auto;
+  min-width: 0;
+  padding: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.list-chats-search-result-actions{
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+.list-chats-search-result-avatar{
+  align-items: center;
+  background-color: #101010;
+  border-radius: 999px;
+  color: #BDBDBD;
+  display: flex;
+  font-size: 11px;
+  font-weight: 700;
+  height: 26px;
+  justify-content: center;
+  min-width: 26px;
+  overflow: hidden;
+  width: 26px;
+}
+
+.list-chats-search-result-avatar-image{
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.list-chats-search-result-name{
+  color: #F5F5F5;
+  font-size: 13px;
+}
+.list-chats-search-result-status{
+  color: #A6A6A6;
+  font-size: 12px;
+  margin: 0;
+  padding: 8px;
+}
+
+.list-chats-menu{
+  background: #0e0e0e;
+  border: 1px solid #212121;
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  position: absolute;
+  right: 0;
+  top: 38px;
+  width: 190px;
+  z-index: 30;
+}
+
+.list-chats-menu-item{
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #f5f5f5;
+  cursor: pointer;
+  font-size: 13px;
+  max-height: none;
+  max-width: none;
+  min-height: auto;
+  min-width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  width: 100%;
+}
+

@@ -1,6 +1,6 @@
 import { createHashRouter } from "react-router-dom";
 import { ListChats } from "../modules/ModuleChat/routes/ListChats";
-import { DirectMessageOpenned } from "../modules/ModuleChat/routes/DirectMessageOpenned";
+import { DirectMessageOpened } from "../modules/ModuleChat/routes/DirectMessageOpened";
 import { ViewProfileInChat } from "../modules/ModuleChat/routes/ViewProfileInChat";
 import { EditProfile } from "../modules/ModuleChat/routes/EditProfile";
 import { Privacy } from "../modules/ModuleChat/routes/Privacy";
@@ -9,6 +9,7 @@ import { Login } from "../modules/ModuleChat/routes/Login";
 import { RequireLoggedUser } from "../modules/ModuleChat/routes/RequireLoggedUser";
 import { CreateStory } from "../modules/ModuleChat/routes/CreateStory";
 import { StoryViewer } from "../modules/ModuleChat/routes/StoryViewer";
+import { Workspace } from "../core/workspace/Workspace";
 
 export const appRouter = createHashRouter([
   {
@@ -20,11 +21,15 @@ export const appRouter = createHashRouter([
     children: [
       {
         path: "/",
+        element: <Workspace />,
+      },
+      {
+        path: "/chat",
         element: <ListChats />,
       },
       {
-        path: "/direct-message-openned/:chatId",
-        element: <DirectMessageOpenned />,
+        path: "/direct-message-opened/:chatId",
+        element: <DirectMessageOpened />,
       },
       {
         path: "/view-profile-in-chat/:chatId",
@@ -53,3 +58,4 @@ export const appRouter = createHashRouter([
     ],
   },
 ]);
+

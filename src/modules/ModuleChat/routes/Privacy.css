@@ -1,0 +1,142 @@
+.privacy-page {
+  background-color: #000000;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 400px;
+  min-height: 100vh;
+  padding: 8px;
+  position: relative;
+  width: 100%;
+}
+
+.privacy-header {
+  align-items: center;
+  background-color: #020202;
+  border-radius: 18px;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+}
+
+.privacy-title {
+  color: #f5f5f5;
+  font-size: 14px;
+}
+
+.privacy-loading {
+  color: #f5f5f5;
+  padding: 20px;
+  text-align: center;
+}
+
+.privacy-error {
+  background-color: #ff4444;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 12px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+}
+
+.privacy-section {
+  background-color: #020202;
+  border-radius: 18px;
+  color: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.privacy-row {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.privacy-status-wrap {
+  position: relative;
+}
+
+.privacy-status-button {
+  align-items: center;
+  background-color: #101010;
+  border: none;
+  border-radius: 8px;
+  color: #f5f5f5;
+  display: flex;
+  font-size: 12px;
+  gap: 8px;
+  justify-content: space-between;
+  min-width: 120px;
+  padding: 6px 12px;
+}
+
+.privacy-status-button:disabled {
+  cursor: not-allowed;
+}
+
+.privacy-status-current {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+.privacy-status-dot {
+  border-radius: 50%;
+  display: inline-block;
+  height: 8px;
+  width: 8px;
+}
+
+.privacy-status-dot--online {
+  background-color: #00ff66;
+}
+
+.privacy-status-dot--away {
+  background-color: #ff7f50;
+}
+
+.privacy-status-dot--busy {
+  background-color: #c7001b;
+}
+
+.privacy-status-dot--offline {
+  background-color: #888888;
+}
+
+.privacy-status-menu {
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  margin-top: 4px;
+  min-width: 140px;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 1000;
+}
+
+.privacy-status-option {
+  align-items: center;
+  background-color: transparent;
+  border: none;
+  color: #f5f5f5;
+  display: flex;
+  font-size: 12px;
+  gap: 8px;
+  justify-content: flex-start;
+  padding: 8px 12px;
+  width: 100%;
+}
+
+.privacy-status-option:not(:disabled):hover {
+  background-color: #2a2a2a;
+}
+
+.privacy-status-option:disabled {
+  cursor: not-allowed;
+}

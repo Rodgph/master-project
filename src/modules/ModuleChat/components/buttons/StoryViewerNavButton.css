@@ -1,0 +1,19 @@
+.story-viewer-nav-zone {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  bottom: 0;
+  opacity: 0;
+  position: absolute;
+  top: 0;
+  width: 36%;
+  z-index: 18;
+}
+
+.story-viewer-nav-zone--left {
+  left: 0;
+}
+
+.story-viewer-nav-zone--right {
+  right: 0;
+}

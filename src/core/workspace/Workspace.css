@@ -1,0 +1,113 @@
+.workspace-root{
+  background: #050505;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+  width: 100vw;
+}
+
+.workspace-empty-state{
+  align-items: center;
+  color: #d7d7d7;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  inset: 0;
+  justify-content: center;
+  pointer-events: none;
+  position: absolute;
+}
+
+.workspace-empty-title{
+  font-size: 20px;
+  margin: 0;
+}
+
+.workspace-empty-subtitle{
+  color: #a0a0a0;
+  font-size: 13px;
+  margin: 0;
+}
+
+.workspace-context-menu{
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 6px;
+  position: fixed;
+  z-index: 9999;
+}
+
+.workspace-context-submenu{
+  border-top: 1px solid #262626;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  padding-top: 4px;
+}
+
+.workspace-context-item{
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #f5f5f5;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 8px 10px;
+  text-align: left;
+  width: 100%;
+}
+
+.workspace-context-item:hover{
+  background: #1b1b1b;
+}
+
+.workspace-widget{
+  background: #0b0b0b;
+  border: 1px solid #282828;
+  border-radius: 12px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  position: absolute;
+}
+
+.workspace-widget-header{
+  align-items: center;
+  background: #151515;
+  color: #f5f5f5;
+  cursor: grab;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px;
+  user-select: none;
+}
+
+.workspace-widget-close{
+  background: #222;
+  border: 1px solid #343434;
+  border-radius: 8px;
+  color: #f5f5f5;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.workspace-widget-body{
+  height: calc(100% - 42px);
+  overflow: auto;
+  padding: 8px;
+}
+
+.workspace-widget-resize-handle{
+  bottom: 0;
+  cursor: nwse-resize;
+  height: 14px;
+  position: absolute;
+  right: 0;
+  width: 14px;
+}
